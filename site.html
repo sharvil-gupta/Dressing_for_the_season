@@ -1,0 +1,146 @@
+Skip to content
+{ }Dressing for the SeasonDownload JSON
+Get startedLocal setupWinter wardrobe tutorialAPI referenceGET ReadPOST CreatePUT ReplacePATCH UpdateDELETE DeleteData modelGarmentsCategoriesStorage locationsSeasons
+REST API DOCUMENTATION
+Dressing for
+the Season API
+Catalog your wardrobe, plan for the next season, and find where each piece is stored.
+
+Start the tutorial
+GET /garments/1Copy
+{
+  "id": "1",
+  "name": "Cotton sweater",
+  "categoryId": "1",
+  "storageLocationId": "1",
+  "seasonIds": [
+    "3",
+    "4"
+  ],
+  "color": "Green"
+}
+API resources
+/garmentsGarments/categoriesCategories/storageLocationsStorage locations/seasonsSeasons
+Run the API locally
+Install Node.js and npm. Download seasonal-db.json, open a terminal in its folder, and run these commands. The local API uses JSON Server 0.17.4 and requires no API key.
+
+TerminalCopy
+cp seasonal-db.json wardrobe-demo.json
+npx --yes json-server@0.17.4 --watch wardrobe-demo.json --host localhost --port 3000
+Keep that terminal open and run the request examples in a second terminal. The local base URL is http://localhost:3000. Write requests update wardrobe-demo.json.
+
+View the original JSON database on GitHub.
+
+REST reference
+Replace /garments with any collection above to use the same route patterns. Use the corresponding resource fields in JSON bodies. POST, PUT, and PATCH require Content-Type: application/json. Use string IDs exactly as stored.
+
+Read garments
+GET/garments or /garments/{id}
+
+Get a collection as an array or use an ID to retrieve a single record. A missing item returns 404.
+
+cURLCopy
+curl -i "http://localhost:3000/garments/1"
+View response
+Create a garment
+POST/garments
+
+Send a JSON object to the collection. This example supplies an explicit string ID so the later commands can reuse it. If that ID already exists, finish the cleanup step before repeating the example.
+
+cURLCopy
+curl -i -X POST "http://localhost:3000/garments" \
+  -H "Content-Type: application/json" \
+  --data '{"id": "demo-garment", "name": "Wool scarf", "categoryId": "4", "storageLocationId": "4", "seasonIds": ["4"], "color": "Gray"}'
+View response
+Replace a garment
+PUT/garments/{id}
+
+Send the full replacement record to the item URL. Include every field you want to keep because omitted fields are removed. Use the same ID as the URL.
+
+cURLCopy
+curl -i -X PUT "http://localhost:3000/garments/demo-garment" \
+  -H "Content-Type: application/json" \
+  --data '{"id": "demo-garment", "name": "Travel scarf", "categoryId": "4", "storageLocationId": "4", "seasonIds": ["3", "4"], "color": "Navy"}'
+View response
+Update selected fields
+PATCH/garments/{id}
+
+Send the fields you want to change. This example moves the scarf to the bedroom dresser. Sending seasonIds replaces the entire array.
+
+cURLCopy
+curl -i -X PATCH "http://localhost:3000/garments/demo-garment" \
+  -H "Content-Type: application/json" \
+  --data '{"storageLocationId": "1"}'
+View response
+Delete a garment
+DELETE/garments/{id}
+
+Send the item URL with no request body. Delete the tutorial garment, then GET its URL to confirm it returns 404.
+
+cURLCopy
+curl -i -X DELETE "http://localhost:3000/garments/demo-garment"
+View response
+Audit your winter wardrobe
+Find your winter pieces, locate one in storage, then practice adding and moving a garment. Start with the local API running.
+
+Look up Winter and the dresser
+Season 4 is Winter. Storage location 1 is the bedroom dresser, and its description identifies the top drawer.
+
+cURLCopy
+curl -i "http://localhost:3000/seasons/4"
+curl -i "http://localhost:3000/storageLocations/1"
+Find the garments tagged for Winter
+List garments and check each seasonIds array for "4". In the seed data, Cotton sweater and Little black dress both match. Use the optional jq command to filter the array, or inspect the GET response directly.
+
+cURL + jqCopy
+curl -fsS "http://localhost:3000/garments" \
+  | jq '.[] | select(.seasonIds | index("4")) | {name, storageLocationId}'
+Add a scarf and move it to the dresser
+Run the POST example to add Wool scarf to the hallway closet. Then send this PATCH to record its new location. The response should show "storageLocationId": "1" and still name the garment Wool scarf.
+
+cURLCopy
+curl -i -X PATCH "http://localhost:3000/garments/demo-garment" \
+  -H "Content-Type: application/json" \
+  --data '{"storageLocationId": "1"}'
+Verify the saved recordCopy
+curl -i "http://localhost:3000/garments/demo-garment"
+Remove the practice entry
+Delete the scarf using the DELETE example. Run the verification GET again and look for 404 Not Found.
+
+Data model
+Use the IDs on each garment to look up related records. JSON Server stores these values as supplied, so check that category, storage, and season IDs exist before writing a garment. Review garment references before deleting a lookup record.
+
+Garments /garments
+Catalog clothing by color, category, season, and storage location.
+
+Field	Type	Meaning
+id	string	Record identifier. Use it in item paths.
+name	string	Display name.
+categoryId	string	References a record in /categories.
+storageLocationId	string	References a record in /storageLocations.
+seasonIds	string[]	Array of IDs from /seasons. A garment can span several seasons.
+color	string	Garment color.
+Example record
+Categories /categories
+Group clothing by type, such as Tops or Outerwear.
+
+Field	Type	Meaning
+id	string	Record identifier. Use it in item paths.
+name	string	Display name.
+description	string	Notes about the category or location.
+Example record
+Storage locations /storageLocations
+Find where a garment is stored, down to the drawer or rack.
+
+Field	Type	Meaning
+id	string	Record identifier. Use it in item paths.
+name	string	Display name.
+description	string	Notes about the category or location.
+Example record
+Seasons /seasons
+Use the four season records to plan your wardrobe.
+
+Field	Type	Meaning
+id	string	Record identifier. Use it in item paths.
+name	string	Display name.
+Example record
