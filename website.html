@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dressing for the Season API</title><meta name="description" content="REST API reference and a winter wardrobe tutorial for Dressing for the Season.">
+<link rel="stylesheet" href="./styles.css"><script defer src="./site.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><nav aria-label="Site"><a class="brand" href="#main"><span class="mark" aria-hidden="true">{ }</span>Dressing for the Season</a><a class="toplink" href="./seasonal-db.json" download>Download JSON</a></nav></header>
+<div class="layout"><aside><nav aria-label="Documentation"><strong>Get started</strong><a href="#setup">Local setup</a><a href="#tutorial">Winter wardrobe tutorial</a><strong>API reference</strong><a href="#get">GET Read</a><a href="#post">POST Create</a><a href="#put">PUT Replace</a><a href="#patch">PATCH Update</a><a href="#delete">DELETE Delete</a><strong>Data model</strong><a href="#garments">Garments</a><a href="#categories">Categories</a><a href="#storageLocations">Storage locations</a><a href="#seasons">Seasons</a></nav></aside>
+<main id="main"><div class="hero"><div><code>REST API DOCUMENTATION</code><h1>Dressing for<br>the Season API</h1><p>Catalog your wardrobe, plan for the next season, and find where each piece is stored.</p><a class="button" href="#tutorial">Start the tutorial</a></div><div class="snippet"><header><span>GET /garments/1</span><button type="button" data-copy aria-live="polite">Copy</button></header><pre tabindex="0"><code>{
+  &quot;id&quot;: &quot;1&quot;,
+  &quot;name&quot;: &quot;Cotton sweater&quot;,
+  &quot;categoryId&quot;: &quot;1&quot;,
+  &quot;storageLocationId&quot;: &quot;1&quot;,
+  &quot;seasonIds&quot;: [
+    &quot;3&quot;,
+    &quot;4&quot;
+  ],
+  &quot;color&quot;: &quot;Green&quot;
+}</code></pre></div></div>
+<section id="resources"><h2>API resources</h2><div class="resources"><a href="#garments"><code>/garments</code><span>Garments</span></a><a href="#categories"><code>/categories</code><span>Categories</span></a><a href="#storageLocations"><code>/storageLocations</code><span>Storage locations</span></a><a href="#seasons"><code>/seasons</code><span>Seasons</span></a></div></section>
+<section id="setup"><h2>Run the API locally</h2><p>Install Node.js and npm. Download <a href="./seasonal-db.json" download>seasonal-db.json</a>, open a terminal in its folder, and run these commands. The local API uses JSON Server 0.17.4 and requires no API key.</p><div class="snippet"><header><span>Terminal</span><button type="button" data-copy aria-live="polite">Copy</button></header><pre tabindex="0"><code>cp seasonal-db.json wardrobe-demo.json
+npx --yes json-server@0.17.4 --watch wardrobe-demo.json --host localhost --port 3000</code></pre></div><p>Keep that terminal open and run the request examples in a second terminal. The local base URL is <code>http://localhost:3000</code>. Write requests update <code>wardrobe-demo.json</code>.</p><p>View the <a href="https://github.com/techwriter9984897/Dressing-for-the-Seasons/blob/main/Seasonal%20db.json">original JSON database on GitHub</a>.</p></section>
+<section id="reference"><h2>REST reference</h2><p>Replace <code>/garments</code> with any collection above to use the same route patterns. Use the corresponding resource fields in JSON bodies. POST, PUT, and PATCH require <code>Content-Type: application/json</code>. Use string IDs exactly as stored.</p><article class="endpoint" id="get"><h3>Read garments</h3><p><span class="method GET">GET</span><code>/garments or /garments/{id}</code></p><p>Get a collection as an array or use an ID to retrieve a single record. A missing item returns 404.</p><div class="snippet"><header><span>cURL</span><button type="button" data-copy aria-live="polite">Copy</button></header><pre tabindex="0"><code>curl -i &quot;http://localhost:3000/garments/1&quot;</code></pre></div><details><summary>View response</summary><div class="snippet"><header><span>Example response · 200 OK</span><button type="button" data-copy aria-live="polite">Copy</button></header><pre tabindex="0"><code>{
+  &quot;id&quot;: &quot;1&quot;,
+  &quot;name&quot;: &quot;Cotton sweater&quot;,
+  &quot;categoryId&quot;: &quot;1&quot;,
+  &quot;storageLocationId&quot;: &quot;1&quot;,
+  &quot;seasonIds&quot;: [
+    &quot;3&quot;,
+    &quot;4&quot;
+  ],
+  &quot;color&quot;: &quot;Green&quot;
+}</code></pre></div></details></article><article class="endpoint" id="post"><h3>Create a garment</h3><p><span class="method POST">POST</span><code>/garments</code></p><p>Send a JSON object to the collection. This example supplies an explicit string ID so the later commands can reuse it. If that ID already exists, finish the cleanup step before repeating the example.</p><div class="snippet"><header><span>cURL</span><button type="button" data-copy aria-live="polite">Copy</button></header><pre tabindex="0"><code>curl -i -X POST &quot;http://localhost:3000/garments&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  --data &#x27;{&quot;id&quot;: &quot;demo-garment&quot;, &quot;name&quot;: &quot;Wool scarf&quot;, &quot;categoryId&quot;: &quot;4&quot;, &quot;storageLocationId&quot;: &quot;4&quot;, &quot;seasonIds&quot;: [&quot;4&quot;], &quot;color&quot;: &quot;Gray&quot;}&#x27;</code></pre></div><details><summary>View response</summary><div class="snippet"><header><span>Example response · 201 Created</span><button type="button" data-copy aria-live="polite">Copy</button></header><pre tabindex="0"><code>{
+  &quot;id&quot;: &quot;demo-garment&quot;,
+  &quot;name&quot;: &quot;Wool scarf&quot;,
+  &quot;categoryId&quot;: &quot;4&quot;,
+  &quot;storageLocationId&quot;: &quot;4&quot;,
+  &quot;seasonIds&quot;: [
+    &quot;4&quot;
+  ],
+  &quot;color&quot;: &quot;Gray&quot;
+}</code></pre></div></details></article><article class="endpoint" id="put"><h3>Replace a garment</h3><p><span class="method PUT">PUT</span><code>/garments/{id}</code></p><p>Send the full replacement record to the item URL. Include every field you want to keep because omitted fields are removed. Use the same ID as the URL.</p><div class="snippet"><header><span>cURL</span><button type="button" data-copy aria-live="polite">Copy</button></header><pre tabindex="0"><code>curl -i -X PUT &quot;http://localhost:3000/garments/demo-garment&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  --data &#x27;{&quot;id&quot;: &quot;demo-garment&quot;, &quot;name&quot;: &quot;Travel scarf&quot;, &quot;categoryId&quot;: &quot;4&quot;, &quot;storageLocationId&quot;: &quot;4&quot;, &quot;seasonIds&quot;: [&quot;3&quot;, &quot;4&quot;], &quot;color&quot;: &quot;Navy&quot;}&#x27;</code></pre></div><details><summary>View response</summary><div class="snippet"><header><span>Example response · 200 OK</span><button type="button" data-copy aria-live="polite">Copy</button></header><pre tabindex="0"><code>{
+  &quot;id&quot;: &quot;demo-garment&quot;,
+  &quot;name&quot;: &quot;Travel scarf&quot;,
+  &quot;categoryId&quot;: &quot;4&quot;,
+  &quot;storageLocationId&quot;: &quot;4&quot;,
+  &quot;seasonIds&quot;: [
+    &quot;3&quot;,
+    &quot;4&quot;
+  ],
+  &quot;color&quot;: &quot;Navy&quot;
+}</code></pre></div></details></article><article class="endpoint" id="patch"><h3>Update selected fields</h3><p><span class="method PATCH">PATCH</span><code>/garments/{id}</code></p><p>Send the fields you want to change. This example moves the scarf to the bedroom dresser. Sending seasonIds replaces the entire array.</p><div class="snippet"><header><span>cURL</span><button type="button" data-copy aria-live="polite">Copy</button></header><pre tabindex="0"><code>curl -i -X PATCH &quot;http://localhost:3000/garments/demo-garment&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  --data &#x27;{&quot;storageLocationId&quot;: &quot;1&quot;}&#x27;</code></pre></div><details><summary>View response</summary><div class="snippet"><header><span>Example response · 200 OK</span><button type="button" data-copy aria-live="polite">Copy</button></header><pre tabindex="0"><code>{
+  &quot;id&quot;: &quot;demo-garment&quot;,
+  &quot;name&quot;: &quot;Travel scarf&quot;,
+  &quot;categoryId&quot;: &quot;4&quot;,
+  &quot;storageLocationId&quot;: &quot;1&quot;,
+  &quot;seasonIds&quot;: [
+    &quot;3&quot;,
+    &quot;4&quot;
+  ],
+  &quot;color&quot;: &quot;Navy&quot;
+}</code></pre></div></details></article><article class="endpoint" id="delete"><h3>Delete a garment</h3><p><span class="method DELETE">DELETE</span><code>/garments/{id}</code></p><p>Send the item URL with no request body. Delete the tutorial garment, then GET its URL to confirm it returns 404.</p><div class="snippet"><header><span>cURL</span><button type="button" data-copy aria-live="polite">Copy</button></header><pre tabindex="0"><code>curl -i -X DELETE &quot;http://localhost:3000/garments/demo-garment&quot;</code></pre></div><details><summary>View response</summary><div class="snippet"><header><span>Example response · 200 OK</span><button type="button" data-copy aria-live="polite">Copy</button></header><pre tabindex="0"><code>{}</code></pre></div></details></article></section>
+<section id="tutorial"><h2>Audit your winter wardrobe</h2><p>Find your winter pieces, locate one in storage, then practice adding and moving a garment. Start with the <a href="#setup">local API running</a>.</p>
+<ol class="steps"><li><h3>Look up Winter and the dresser</h3><p>Season <code>4</code> is Winter. Storage location <code>1</code> is the bedroom dresser, and its description identifies the top drawer.</p><div class="snippet"><header><span>cURL</span><button type="button" data-copy aria-live="polite">Copy</button></header><pre tabindex="0"><code>curl -i &quot;http://localhost:3000/seasons/4&quot;
+curl -i &quot;http://localhost:3000/storageLocations/1&quot;</code></pre></div></li>
+<li><h3>Find the garments tagged for Winter</h3><p>List garments and check each <code>seasonIds</code> array for <code>"4"</code>. In the seed data, Cotton sweater and Little black dress both match. Use the optional <code>jq</code> command to filter the array, or inspect the GET response directly.</p><div class="snippet"><header><span>cURL + jq</span><button type="button" data-copy aria-live="polite">Copy</button></header><pre tabindex="0"><code>curl -fsS &quot;http://localhost:3000/garments&quot; \
+  | jq &#x27;.[] | select(.seasonIds | index(&quot;4&quot;)) | {name, storageLocationId}&#x27;</code></pre></div></li>
+<li><h3>Add a scarf and move it to the dresser</h3><p>Run the <a href="#post">POST example</a> to add Wool scarf to the hallway closet. Then send this PATCH to record its new location. The response should show <code>"storageLocationId": "1"</code> and still name the garment Wool scarf.</p><div class="snippet"><header><span>cURL</span><button type="button" data-copy aria-live="polite">Copy</button></header><pre tabindex="0"><code>curl -i -X PATCH &quot;http://localhost:3000/garments/demo-garment&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  --data &#x27;{&quot;storageLocationId&quot;: &quot;1&quot;}&#x27;</code></pre></div><div class="snippet"><header><span>Verify the saved record</span><button type="button" data-copy aria-live="polite">Copy</button></header><pre tabindex="0"><code>curl -i &quot;http://localhost:3000/garments/demo-garment&quot;</code></pre></div></li>
+<li><h3>Remove the practice entry</h3><p>Delete the scarf using the <a href="#delete">DELETE example</a>. Run the verification GET again and look for <code>404 Not Found</code>.</p></li></ol></section>
+<section id="model"><h2>Data model</h2><p>Use the IDs on each garment to look up related records. JSON Server stores these values as supplied, so check that category, storage, and season IDs exist before writing a garment. Review garment references before deleting a lookup record.</p><article class="endpoint" id="garments"><h3>Garments <code>/garments</code></h3><p>Catalog clothing by color, category, season, and storage location.</p><div class="table-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead><tbody><tr><td><code>id</code></td><td>string</td><td>Record identifier. Use it in item paths.</td></tr><tr><td><code>name</code></td><td>string</td><td>Display name.</td></tr><tr><td><code>categoryId</code></td><td>string</td><td>References a record in /categories.</td></tr><tr><td><code>storageLocationId</code></td><td>string</td><td>References a record in /storageLocations.</td></tr><tr><td><code>seasonIds</code></td><td>string[]</td><td>Array of IDs from /seasons. A garment can span several seasons.</td></tr><tr><td><code>color</code></td><td>string</td><td>Garment color.</td></tr></tbody></table></div><details><summary>Example record</summary><div class="snippet"><header><span>Example response · 200 OK</span><button type="button" data-copy aria-live="polite">Copy</button></header><pre tabindex="0"><code>{
+  &quot;id&quot;: &quot;1&quot;,
+  &quot;name&quot;: &quot;Cotton sweater&quot;,
+  &quot;categoryId&quot;: &quot;1&quot;,
+  &quot;storageLocationId&quot;: &quot;1&quot;,
+  &quot;seasonIds&quot;: [
+    &quot;3&quot;,
+    &quot;4&quot;
+  ],
+  &quot;color&quot;: &quot;Green&quot;
+}</code></pre></div></details></article><article class="endpoint" id="categories"><h3>Categories <code>/categories</code></h3><p>Group clothing by type, such as Tops or Outerwear.</p><div class="table-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead><tbody><tr><td><code>id</code></td><td>string</td><td>Record identifier. Use it in item paths.</td></tr><tr><td><code>name</code></td><td>string</td><td>Display name.</td></tr><tr><td><code>description</code></td><td>string</td><td>Notes about the category or location.</td></tr></tbody></table></div><details><summary>Example record</summary><div class="snippet"><header><span>Example response · 200 OK</span><button type="button" data-copy aria-live="polite">Copy</button></header><pre tabindex="0"><code>{
+  &quot;id&quot;: &quot;1&quot;,
+  &quot;name&quot;: &quot;Tops&quot;,
+  &quot;description&quot;: &quot;Shirts, blouses, and sweaters&quot;
+}</code></pre></div></details></article><article class="endpoint" id="storageLocations"><h3>Storage locations <code>/storageLocations</code></h3><p>Find where a garment is stored, down to the drawer or rack.</p><div class="table-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead><tbody><tr><td><code>id</code></td><td>string</td><td>Record identifier. Use it in item paths.</td></tr><tr><td><code>name</code></td><td>string</td><td>Display name.</td></tr><tr><td><code>description</code></td><td>string</td><td>Notes about the category or location.</td></tr></tbody></table></div><details><summary>Example record</summary><div class="snippet"><header><span>Example response · 200 OK</span><button type="button" data-copy aria-live="polite">Copy</button></header><pre tabindex="0"><code>{
+  &quot;id&quot;: &quot;1&quot;,
+  &quot;name&quot;: &quot;Bedroom dresser&quot;,
+  &quot;description&quot;: &quot;Top drawer&quot;
+}</code></pre></div></details></article><article class="endpoint" id="seasons"><h3>Seasons <code>/seasons</code></h3><p>Use the four season records to plan your wardrobe.</p><div class="table-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead><tbody><tr><td><code>id</code></td><td>string</td><td>Record identifier. Use it in item paths.</td></tr><tr><td><code>name</code></td><td>string</td><td>Display name.</td></tr></tbody></table></div><details><summary>Example record</summary><div class="snippet"><header><span>Example response · 200 OK</span><button type="button" data-copy aria-live="polite">Copy</button></header><pre tabindex="0"><code>{
+  &quot;id&quot;: &quot;1&quot;,
+  &quot;name&quot;: &quot;Spring&quot;
+}</code></pre></div></details></article></section>
+</main></div><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6459da1b83e3708',t:'MTc5NjMzMjgzMA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6459da1b83e3708',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body></html>
